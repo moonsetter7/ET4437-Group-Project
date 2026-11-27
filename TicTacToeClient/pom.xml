@@ -48,7 +48,7 @@
                     <dependency>
                         <groupId>org.glassfish.metro</groupId>
                         <artifactId>webservices-api</artifactId>
-                        <version>4.0.6</version>
+                        <version>4.0.4</version>
                     </dependency>
                 </dependencies>
                 <configuration>

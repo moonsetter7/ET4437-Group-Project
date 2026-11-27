@@ -110,7 +110,8 @@ public class GameCreationHandler implements ActionListener{
                         y,
                         gameId,
                         uid,
-                        gameOverHandler);
+                        gameOverHandler,
+                        "X");
                 boardWindow.getBoardButton(x,y).addActionListener(listener);
             }
         }

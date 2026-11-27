@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 import com.tttws.TicTacToeWS;
+import com.tttws.TicTacToeWebService;
 
 import java.net.URL;
 import javax.xml.namespace.QName;
