@@ -1,4 +1,4 @@
-package tictactoe;
+package et4437.tictactoe;
 
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;

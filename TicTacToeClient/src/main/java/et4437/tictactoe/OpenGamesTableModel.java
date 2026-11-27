@@ -1,4 +1,4 @@
-package tictactoe;
+package et4437.tictactoe;
 
 import javax.swing.table.DefaultTableModel;
 
