@@ -76,7 +76,6 @@ public class GameOverHandler {
                 }
             }
             JOptionPane.showMessageDialog(boardWindow,message,"Game Over",JOptionPane.INFORMATION_MESSAGE);
-            proxy.closeConnection();
         }catch(Exception e){
             JOptionPane.showMessageDialog(boardWindow, "Error finishing game " + e.getMessage());
         }
