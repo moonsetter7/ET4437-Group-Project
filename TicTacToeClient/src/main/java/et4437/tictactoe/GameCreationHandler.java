@@ -1,0 +1,120 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+import com.tttws.TicTacToeWS;
+
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.util.function.Consumer;
+import javax.swing.JButton;
+import javax.swing.JOptionPane;
+import javax.swing.SwingWorker;
+/**
+ *
+ * @author kengo
+ */
+public class GameCreationHandler implements ActionListener{
+    
+    private final TicTacToeWS proxy;
+    private final int uid;
+    private final Consumer<Integer> openBoard;
+    private final JButton createGameButton;
+    
+    public GameCreationHandler(
+    TicTacToeWS proxy,
+            int uid,
+            JButton createGameButton,
+            Consumer<Integer> openBoard){
+        this.proxy = proxy;
+        this.uid = uid;
+        this.createGameButton = createGameButton;
+        this.openBoard = openBoard;
+    }
+    
+    @Override
+    public void actionPerformed(ActionEvent e) {
+
+        // Only create 1 game
+        createGameButton.setEnabled(false);
+
+        new SwingWorker<Integer, Void>() {
+
+            @Override
+            protected Integer doInBackground() throws Exception {
+
+                // Calling SOAP operation
+                String response = proxy.newGame(uid);
+
+                if (response == null || response.trim().isEmpty()) {
+                    throw new Exception("The server returned an empty response.");
+                }
+
+                // The server returns the game ID, and parse the response
+                try {
+                    return Integer.parseInt(response.trim());
+                } catch (NumberFormatException ex) {
+                    throw new Exception(
+                        "Could not create game. Server response: " + response
+                    );
+                }
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    int gameId = get();
+
+                    JOptionPane.showMessageDialog(
+                        null,
+                        "Game created successfully!\nGame ID: " + gameId,
+                        "Game Created",
+                        JOptionPane.INFORMATION_MESSAGE
+                    );
+
+                        // Open the game board
+                    openGameBoard(gameId);
+
+                } catch (Exception ex) {
+
+                    Throwable cause = ex.getCause();
+
+                    String message = (cause != null)
+                            ? cause.getMessage()
+                            : ex.getMessage();
+
+                    JOptionPane.showMessageDialog(
+                        null,
+                        "Unable to create game:\n" + message,
+                        "Game Creation Error",
+                        JOptionPane.ERROR_MESSAGE
+                    );
+
+                } finally {
+                    createGameButton.setEnabled(true);
+                }
+            }
+
+        }.execute();
+    }
+    private void openGameBoard(int gameId){
+        GameBoardWindow boardWindow = new GameBoardWindow();
+        GameOverHandler gameOverHandler = new GameOverHandler(proxy,boardWindow, null);
+        for(int x =0; x < 3; x++){
+            for (int y = 0; y< 3; y++){
+                MoveActionListener listener = 
+                        new MoveActionListener(
+                        proxy,
+                        boardWindow,
+                        x,
+                        y,
+                        gameId,
+                        uid,
+                        gameOverHandler);
+                boardWindow.getBoardButton(x,y).addActionListener(listener);
+            }
+        }
+        boardWindow.setVisible(true);
+    }
+}
+
