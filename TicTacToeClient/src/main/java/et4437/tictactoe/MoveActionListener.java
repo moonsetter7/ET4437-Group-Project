@@ -28,8 +28,6 @@ public class MoveActionListener implements ActionListener{
     
     private final GameOverHandler gameOverHandler;
     
-    private boolean myTurn = true;
-    
     private final String marker;
     private final GameTurnState turnState;
     
@@ -85,7 +83,7 @@ public class MoveActionListener implements ActionListener{
             protected void done(){
                 try{
                     String response = get();
-                    if("Occupied".equals(response)){
+                    if("Occupied".equals(response) || "ERROR-TAKEN".equals(response)){
                         JOptionPane.showMessageDialog(boardWindow, "Square is taken");
                         turnState.moveFailed();
                         clickedButton.setEnabled(false);
@@ -103,14 +101,11 @@ public class MoveActionListener implements ActionListener{
                         clickedButton.setEnabled(true);
                     }
                 }catch (Exception ex){
-                    JOptionPane.showMessageDialog(boardWindow, "Couldnt send move " + ex.getMessage());
+                    JOptionPane.showMessageDialog(boardWindow, "Could not send move " + ex.getMessage());
                     turnState.moveFailed();
                     clickedButton.setEnabled(true);
                 }
             }
         }.execute();
-    }
-    public void setMyTurn(boolean myTurn){
-        this.myTurn = myTurn;
     }
 }
