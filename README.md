@@ -3,7 +3,7 @@
 A Java Swing client for the provided **TicTacToeWS** SOAP web service (GlassFish 8 + MySQL via XAMPP).
 Group: Ivan, Kengo, Logan. Report (PDF, ≤20 pages) and client ZIP are due on Brightspace **4/12/2026**. Demos are in weeks 12 and 13.
 
-> This README covers the code as of commit `417bd2f` (plus uncommitted local changes). Update the checklists as items land.
+> This README covers `ivanbranch` as of commit `93e2b65`. Update the checklists as items land. Per-item owners and status are tracked in the **"To fix"** tab of the ET4437 Project spreadsheet (row letters are referenced below).
 
 ---
 
@@ -12,10 +12,10 @@ Group: Ivan, Kengo, Logan. Report (PDF, ≤20 pages) and client ZIP are due on B
 | Path | What it is |
 |---|---|
 | `TicTacToeClient/` | **Our deliverable.** A Maven Swing client, package `et4437.tictactoe`. |
-| `TicTacToeWS/` | The provided web service. **Do not modify it** (spec §9). Only deploy or undeploy it. |
+| `TicTacToeWS/` | The provided web service. **Do not modify it** (spec §9). Only deploy or undeploy it. **Never put client code in here**: everything under its `src/main/java` is compiled into the server WAR, so stray client classes break the server build (this happened on `kengobranch` with a `Kengocode/` package; don't merge that branch as-is). |
 | `tictactoe.sql` | The database dump. Import it with phpMyAdmin. |
 | `ET4437 - Project Specification.pdf`, `ET4437 - Project Grading.pdf` | The brief and the marking scheme. |
-| `TicTacToe Kengo file/`, `tictactoeclientfolder_logan/` | Raw source drops from teammates. Their contents are already copied into `TicTacToeClient`. Now git-ignored (see §6). |
+| `TicTacToe Kengo file/`, `tictactoeclientfolder_logan/` | Raw source drops from teammates. Their contents are already copied into `TicTacToeClient`. Now git-ignored (see `.gitignore`). |
 
 ## 2. Running it
 
@@ -40,20 +40,20 @@ The endpoint defaults to `http://localhost:8080/TicTacToeWS/TicTacToeWebService`
 |---|---|---|
 | Start window | ✅ Works | `StartWindow` offers Login or Create account. Closing it exits the app. |
 | **Registration** (2) | ✅ Works end-to-end | `RegisterWindow` calls `proxy.register` on a background thread. It handles `ERROR-REPEAT` and other errors, blocks `'` characters, then opens Login with the username pre-filled. |
-| **Login** (2) | ⚠️ Works, but it is a dead end | `LoginWindow` calls `proxy.login` off the EDT and builds a `UserSession`. On success it shows a dialog and closes the windows. **It does not open the lobby yet.** |
-| Lobby window UI | 🟡 Built, not wired | `LobbyWindow` has Create, My Scores, Leaderboard, Refresh and Join buttons, plus a JTable that auto-refreshes every 5 s. It depends on a `LobbyActions` interface that nothing implements yet. |
-| **List of open games** (2) | 🟡 Logic ready | `OpenGamesTableModel` parses `showOpenGames()` and handles `ERROR-NOGAMES` and `ERROR-DB`. It just needs to be fed by `LobbyActions.fetchOpenGames`. |
-| **Create a game** (3) | 🟡 Partially works | `GameCreationHandler` calls `newGame(uid)` and opens a board with "X" listeners. It is not attached to the lobby button, and it never starts the sync thread or the timeout cleaner. |
-| **Score board** (3) | 🟡 Logic ready | `ScoreWindow` and `PlayerStats` compute W/L/D from `leagueTable()`. They need `() -> proxy.leagueTable()` passed in from the lobby. |
-| **Leader board** (4) | 🟡 Logic ready | `LeaderboardWindow` ranks players by wins, then fewest losses, and has a sortable table. It needs the same supplier. |
-| **Delete unstarted games** (2) | 🟡 Logic ready | `GameTimeoutCleaner` (a Runnable) waits 15 min, then calls `deleteGame(gid, uid)` and can be cancelled. It is never started. |
-| Game board UI | 🟡 Built | `GameBoardWindow` is a 3×3 grid of JButtons, indexed `[x][y]` to match spec Appendix A. It has no turn or status label yet. |
-| Making a move | 🟡 Partially works | `MoveActionListener` calls `checkSquare` and then `takeSquare`, places the marker and calls `GameOverHandler.checkGameOver`. |
-| Opponent sync thread | 🟡 Written, unused | `TurnSyncWorker` (a Runnable) polls `getGameState` and `getBoard` every 1 s and parses the moves. Nothing constructs it. |
-| **Joining a game** (2) | ❌ Missing | Nothing calls `proxy.joinGame` anywhere. |
+| **Login** (2) | ✅ Works | `LoginWindow` calls `proxy.login` off the EDT, builds a `UserSession`, shows a confirmation, then opens the lobby via `WindowNavigation.openLobbyWindow` and closes the start and login windows. |
+| Lobby window | ✅ Wired | `WindowNavigation.openLobbyWindow(proxy, session)` implements `LobbyActions` and opens `LobbyWindow`: Create, My Scores, Leaderboard, Refresh, and a JTable that auto-refreshes every 5 s. Join is still a placeholder dialog. |
+| **List of open games** (2) | ✅ Works | `fetchOpenGames()` → `proxy.showOpenGames()`, parsed by `OpenGamesTableModel` (handles `ERROR-NOGAMES` and `ERROR-DB`). |
+| **Create a game** (3) | 🟡 Partially works | Lobby → `new GameCreationHandler(proxy, uid, null, null).start()` calls `newGame(uid)` off the EDT and opens a board with "X" listeners and a shared `GameTurnState`. It never starts the sync thread or the timeout cleaner (To fix row J). |
+| **Score board** (3) | ✅ Wired | `ScoreWindow` and `PlayerStats` compute W/L/D from `leagueTable()`, supplied by the lobby. Only meaningful once finished games call `setGameState`. |
+| **Leader board** (4) | ✅ Wired | `LeaderboardWindow` ranks players by wins, then fewest losses, and has a sortable table. Same supplier. |
+| **Delete unstarted games** (2) | 🟡 Logic ready | `GameTimeoutCleaner` (a Runnable) waits 15 min, then calls `deleteGame(gid, uid)` and can be cancelled. It is never started (row J). |
+| Game board UI | 🟡 Built | `GameBoardWindow` is a 3×3 grid of JButtons, indexed `[x][y]` to match spec Appendix A. It has no turn or status label yet; the bottom label is hardcoded to "Select your square". |
+| Making a move | 🟡 Partially works | `MoveActionListener` checks the shared `GameTurnState` (`tryBeginMove` / `moveSucceeded` / `moveFailed`), calls `checkSquare` then `takeSquare`, places the marker and calls `GameOverHandler.checkGameOver`. |
+| Opponent sync thread | 🟡 Written, unused | `TurnSyncWorker` polls `getGameState` and `getBoard` every 1 s, handles `ERROR-NOGAME` (closes the board) and `ERROR-DB`, works out whose turn it is from the last move's pid, and updates `GameTurnState`. Nothing constructs it yet (row J). |
+| **Joining a game** (2) | ❌ Missing | `LobbyActions.joinGame` shows a placeholder. Nothing calls `proxy.joinGame` yet (rows H and I). |
 | **Play a game** (12) | ❌ Not playable between two clients | See §4.2. |
 
-The shared UI helpers are `BaseWindow` (sizes and colours) and `WindowNavigation`. In `WindowNavigation`, only start, login and register are live. The lobby, game, score and leaderboard openers are commented out.
+The shared UI helpers are `BaseWindow` (sizes and colours) and `WindowNavigation`. `WindowNavigation` opens the start, login, register and lobby windows; the score and leaderboard windows are opened from the `LobbyActions` methods. Its old commented-out placeholders for the game, score and leaderboard windows can be deleted.
 
 ---
 
@@ -61,28 +61,30 @@ The shared UI helpers are `BaseWindow` (sizes and colours) and `WindowNavigation
 
 ### 4.1 Wiring (small, unblocks everything else)
 
-- [ ] **`WindowNavigation.openLobby(proxy, session)`**. Build a `LobbyWindow` with a `LobbyActions` implementation:
-  - `fetchOpenGames()` → `proxy.showOpenGames()`
-  - `createGame()` → the `GameCreationHandler` logic (refactor it so it doesn't need a `JButton`, or pass the lobby's button in)
-  - `joinGame(gid)` → the new join flow (§4.2)
-  - `showScores()` → `new ScoreWindow(session.getUsername(), proxy::leagueTable).setVisible(true)`
-  - `showLeaderboard()` → `new LeaderboardWindow(proxy::leagueTable).setVisible(true)`
-- [ ] **`LoginWindow.onLoginSuccess`** must call `openLobby` (this resolves the TODO in that method). Spec §5 says the original window must disappear and the main game window must appear.
+- [x] **`WindowNavigation.openLobbyWindow(proxy, session)`**: builds a `LobbyWindow` with a `LobbyActions` implementation (row H):
+  - [x] `fetchOpenGames()` → `proxy.showOpenGames()`
+  - [x] `createGame()` → `new GameCreationHandler(proxy, uid, null, null).start()`. `start()` is a no-event entry point, and the create button is null-guarded.
+  - [ ] `joinGame(gid)` → the join flow (§4.2). Currently a placeholder dialog.
+  - [x] `showScores()` → `new ScoreWindow(session.getUsername(), <Supplier calling proxy.leagueTable()>)`
+  - [x] `showLeaderboard()` → `new LeaderboardWindow(<same Supplier>)`
+- [x] **`LoginWindow.onLoginSuccess`** calls `openLobbyWindow`, then disposes the login and start windows (spec §5). The stale TODO comment above the method can be removed.
 - [ ] Delete either `LobbyTableListener` or the anonymous double-click listener inside `LobbyWindow`. Right now they duplicate each other, and `LobbyTableListener` is unused.
 
 ### 4.2 Gameplay (worth 12 marks, the biggest gap)
 
 The server **does not enforce turns**: `takeSquare` only checks that the square is free. All turn control has to happen on the client.
 
-- [ ] **Join flow**: call `proxy.joinGame(uid, gid)`. If it returns `"1"`, open a `GameBoardWindow` with "O" listeners. Otherwise show an error and refresh the list. Stop players from joining their own game; compare the creator with `session.getUsername()`.
-- [ ] **One shared turn state per board.** Each of the 9 `MoveActionListener`s currently has its **own** `myTurn` flag. After one click, the other 8 squares still accept moves, so one player can fill the board. Replace these with a single object per game, such as a `GameController` or an `AtomicBoolean`, that every listener reads.
-- [ ] **Work out whose turn it is from `getBoard()`**. Its last row is `pId,x,y` for the player who moved last. It is your turn if `getBoard` returns `ERROR-NOMOVES` and you are the creator, or if the last `pId` is not yours. (Spec: the creator moves first, and the joiner makes the next move.)
+- [ ] **Shared open-board method (row I).** Move `GameCreationHandler.openGameBoard` out into a shared method, e.g. `openGameBoard(proxy, gid, uid, marker, createdGame)`, used by both create and join. It builds the board, creates one `GameTurnState(createdGame)`, attaches the 9 listeners with the right marker, and starts the `TurnSyncWorker` (row J). Agree between Ivan and Kengo who writes it.
+- [ ] **Join flow (row H)**: call `proxy.joinGame(session.getUid(), gid)` (uid first; both are `int`, so a swap compiles silently) in a `SwingWorker`. If it returns `"1"`, call the shared open-board method with `"O"` and `createdGame = false`. Otherwise show an error and refresh the list. Stop players from joining their own game; compare the creator with `session.getUsername()`, since the server doesn't check.
+- [x] **One shared turn state per board.** Done with `GameTurnState`, one instance per board shared by all 9 `MoveActionListener`s (row B). `MoveActionListener` still has an unused `myTurn` field and `setMyTurn()` that can be deleted.
+- [x] **Work out whose turn it is from `getBoard()`.** Done in `TurnSyncWorker`: your turn if the board is empty and you created the game, or if the last move's pid isn't yours. Takes effect once the worker is started.
 - [ ] **Start a `TurnSyncWorker` thread for every open board**, using `new Thread(worker).start()`. Spec §6 makes threading essential. Its callbacks should:
   - `boardUpdater`: draw the opponent's moves (X for player 1, O for player 2), then enable empty squares only when it's your turn
   - `statusUpdater`: show the text in a status label on the board, which needs to be added (e.g. "Your turn" or "Waiting for opponent…")
   - `gameOverHandler`: disable the board and show win, loss or draw **from this player's point of view**
   - Stop the worker when the board window closes (`windowClosed` → `worker.stop()`).
-- [ ] **Fix `TurnSyncWorker` parsing**. `Integer.parseInt(getGameState(...))` throws on `ERROR-NOGAME`, `ERROR-DB` and similar responses. It also only calls `getBoard` while the state is -1 or 0, so the final winning move is never drawn on the loser's screen. Fetch the board once more before handing off to game over.
+- [x] **`TurnSyncWorker` error parsing.** It now checks for `ERROR` before `parseInt`, stops and closes the board on `ERROR-NOGAME`, and reports `ERROR-DB` (row C).
+- [ ] **Final move on the loser's screen.** `TurnSyncWorker` only calls `getBoard` while the state is -1 or 0, so the winning move is never drawn for the other player. Fetch the board once more before handing off to game over.
 - [ ] **Game-over ownership**. Only **one** client should call `setGameState`. The simplest rule is that the player who made the last move calls `checkWin`, then `setGameState`. The other client only learns the result through `getGameState` in the sync thread. Also, `GameOverHandler.endGame` currently makes the `setGameState` SOAP call **on the EDT**; move that into the worker.
 - [ ] Handle the other `checkWin` responses: `ERROR-NOMOVES`, `ERROR-RETRIEVE` and `ERROR-NOGAME`.
 - [ ] Map the outcome to the viewer: player 1 is the creator. A result of "1" means "You win" for the creator and "You lose" for the joiner.
@@ -100,6 +102,7 @@ The server **does not enforce turns**: `takeSquare` only checks that the square 
 - [ ] Remove unused code: `cellX` and `cellY` in `GameBoardWindow`, the duplicate imports in `StartWindow`/`LoginWindow`, and the `main` in `GameBoardWindow`.
 - [ ] Add a logout button, or at least make sure closing the lobby exits cleanly. It currently uses `EXIT_ON_CLOSE`.
 - [ ] Apply one consistent look across the windows: `BaseWindow` colours on the lobby, score, leaderboard and board windows (Design/Appearance is worth 4 marks).
+- [ ] Stop tracking build output: `target/` is committed for both projects. Add `target/` to `.gitignore`, then run `git rm -r --cached TicTacToeClient/target TicTacToeWS/target`.
 - [ ] Add a comment header and `@author` to every Java file (spec §13). Several files still carry the NetBeans licence-template boilerplate.
 
 ---
