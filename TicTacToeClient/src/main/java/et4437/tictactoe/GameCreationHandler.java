@@ -38,7 +38,7 @@ public class GameCreationHandler implements ActionListener{
     public void actionPerformed(ActionEvent e) {
 
         // Only create 1 game
-        createGameButton.setEnabled(false);
+        if (createGameButton != null) createGameButton.setEnabled(false);
 
         new SwingWorker<Integer, Void>() {
 
@@ -93,11 +93,22 @@ public class GameCreationHandler implements ActionListener{
                     );
 
                 } finally {
-                    createGameButton.setEnabled(true);
+                    if (createGameButton != null) createGameButton.setEnabled(true);
                 }
             }
 
         }.execute();
+    }
+    
+    /**
+     * GameCreationHandler is for a button's actionlistener, meaning all work
+     * is performed within an actionPerformed(actionevent).
+     * Lobby Window has its own private create button, where creategame() is 
+     * called with no event. So we have to add an entry point that doesn't need
+     * an event with start()
+    **/
+    public void start() {
+        actionPerformed(null);
     }
     private void openGameBoard(int gameId){
         GameBoardWindow boardWindow = new GameBoardWindow();

@@ -1,4 +1,6 @@
+et4437\tictactoe\WindowNavigation$1$1.class
 et4437\tictactoe\GameCreationHandler.class
+et4437\tictactoe\GameTurnState.class
 et4437\tictactoe\LobbyTableListener.class
 et4437\tictactoe\LeaderboardWindow$1.class
 et4437\tictactoe\LobbyWindow$1.class
@@ -14,11 +16,13 @@ et4437\tictactoe\LoginWindow$1.class
 et4437\tictactoe\LoginWindow$1$1.class
 et4437\tictactoe\TicTacToeClient.class
 et4437\tictactoe\StartWindow.class
+et4437\tictactoe\WindowNavigation$1.class
 et4437\tictactoe\ScoreWindow.class
 com\tttws\TicTacToeWS.class
 et4437\tictactoe\RegisterWindow$1$1.class
 et4437\tictactoe\TurnSyncWorker$Move.class
 et4437\tictactoe\TurnSyncWorker.class
+et4437\tictactoe\WindowNavigation$1$2.class
 et4437\tictactoe\GameCreationHandler$1.class
 et4437\tictactoe\MoveActionListener$1.class
 et4437\tictactoe\LobbyWindow$2.class

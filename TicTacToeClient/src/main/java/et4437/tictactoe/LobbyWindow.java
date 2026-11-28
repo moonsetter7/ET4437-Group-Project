@@ -27,6 +27,7 @@ import javax.swing.SwingWorker;
  * so it can be built and tested before the SOAP proxy exists. When the
  * proxy is ready, implement LobbyActions with calls such as
  * proxy.showOpenGames() and proxy.newGame(uid).
+ * @author Logan
  */
 public class LobbyWindow extends JFrame {
 

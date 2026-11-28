@@ -186,6 +186,7 @@ public class LoginWindow extends JFrame {
                 "Logged in as " + session.getUsername() + " (user id " + session.getUid() + ").",
                 "Login successful", JOptionPane.INFORMATION_MESSAGE);
         // basically closes window
+        WindowNavigation.openLobbyWindow(proxy, session);
         dispose();
         if (startWindow != null) {
             startWindow.dispose();
