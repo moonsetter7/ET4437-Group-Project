@@ -38,3 +38,7 @@ nbdist/
 .nb-gradle/
 
 # End of https://www.toptal.com/developers/gitignore/api/netbeans,java
+
+### Teammates' loose source drops (already merged into TicTacToeClient) ###
+TicTacToe Kengo file/
+tictactoeclientfolder_logan/
