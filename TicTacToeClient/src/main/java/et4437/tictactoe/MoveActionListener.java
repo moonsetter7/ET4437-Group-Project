@@ -1,8 +1,9 @@
+package et4437.tictactoe;
+
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package et4437.tictactoe;
 import com.tttws.TicTacToeWS;
 
 import java.awt.event.ActionEvent;
@@ -30,6 +31,7 @@ public class MoveActionListener implements ActionListener{
     private boolean myTurn = true;
     
     private final String marker;
+    private final GameTurnState turnState;
     
     public MoveActionListener(
             TicTacToeWS proxy,
@@ -39,7 +41,8 @@ public class MoveActionListener implements ActionListener{
             int gameId,
             int playerId,
             GameOverHandler gameOverHandler,
-            String marker
+            String marker,
+            GameTurnState turnState
             ){
         this.proxy = proxy;
         this.boardWindow = boardWindow;
@@ -49,11 +52,12 @@ public class MoveActionListener implements ActionListener{
         this.playerId = playerId;
         this.gameOverHandler = gameOverHandler;
         this.marker = marker;
+        this.turnState = turnState;
     }
     
     @Override
     public void actionPerformed(ActionEvent e){
-        if(!myTurn){
+        if(!turnState.tryBeginMove()){
             JOptionPane.showMessageDialog(boardWindow, "Not your turn!");
             return;
         }
@@ -83,21 +87,24 @@ public class MoveActionListener implements ActionListener{
                     String response = get();
                     if("Occupied".equals(response)){
                         JOptionPane.showMessageDialog(boardWindow, "Square is taken");
+                        turnState.moveFailed();
                         clickedButton.setEnabled(false);
                         return;
                     }
                     if("1".equals(response)){
                         boardWindow.setMarker(x,y,marker);
                         
-                        myTurn = false;
+                        turnState.moveSucceeded();
                         
                         gameOverHandler.checkGameOver(gameId);
                     }else{
                         JOptionPane.showMessageDialog(boardWindow, "Move failed " + response);
+                        turnState.moveFailed();
                         clickedButton.setEnabled(true);
                     }
                 }catch (Exception ex){
                     JOptionPane.showMessageDialog(boardWindow, "Couldnt send move " + ex.getMessage());
+                    turnState.moveFailed();
                     clickedButton.setEnabled(true);
                 }
             }

@@ -1,9 +1,9 @@
+package et4437.tictactoe;
+
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package et4437.tictactoe;
-
 import com.tttws.TicTacToeWS;
 
 import java.awt.event.ActionEvent;
@@ -102,6 +102,7 @@ public class GameCreationHandler implements ActionListener{
     private void openGameBoard(int gameId){
         GameBoardWindow boardWindow = new GameBoardWindow();
         GameOverHandler gameOverHandler = new GameOverHandler(proxy,boardWindow, null);
+        GameTurnState turnState = new GameTurnState(true);
         for(int x =0; x < 3; x++){
             for (int y = 0; y< 3; y++){
                 MoveActionListener listener = 
@@ -113,7 +114,8 @@ public class GameCreationHandler implements ActionListener{
                         gameId,
                         uid,
                         gameOverHandler,
-                        "X");
+                        "X",
+                        turnState);
                 boardWindow.getBoardButton(x,y).addActionListener(listener);
             }
         }

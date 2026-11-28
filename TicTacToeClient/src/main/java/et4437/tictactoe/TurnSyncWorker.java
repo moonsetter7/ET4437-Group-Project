@@ -1,8 +1,9 @@
+package et4437.tictactoe;
+
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package et4437.tictactoe;
 import com.tttws.TicTacToeWS;
 
 import javax.swing.SwingUtilities;
@@ -27,12 +28,24 @@ public class TurnSyncWorker implements Runnable{
     
     private static final long POLL_INTERVAL = 1000;
     
-    public TurnSyncWorker(TicTacToeWS proxy, int gameId, Consumer<List<Move>> boardUpdater, Consumer<String> statusUpdater, Consumer<Integer> gameOverHandler){
+    private final int uid;
+    
+    private final boolean createdGame;
+    
+    private final GameTurnState turnState;
+    
+    private final Runnable closeBoard;
+    
+    public TurnSyncWorker(TicTacToeWS proxy, int gameId, Consumer<List<Move>> boardUpdater, Consumer<String> statusUpdater, Consumer<Integer> gameOverHandler, int uid, boolean createdGame, GameTurnState turnState, Runnable closeBoard){
         this.proxy = proxy;
         this.gameId = gameId;
         this.boardUpdater = boardUpdater;
         this.statusUpdater = statusUpdater;
         this.gameOverHandler = gameOverHandler;
+        this.uid = uid;
+        this.createdGame = createdGame;
+        this.turnState = turnState;
+        this.closeBoard = closeBoard;
     }
     @Override
     public void run(){
@@ -41,29 +54,68 @@ public class TurnSyncWorker implements Runnable{
         while(running){
             try{
                 String stateResponse = proxy.getGameState(gameId);
+                if(stateResponse == null || stateResponse.trim().startsWith("ERROR")){
+                    String error = stateResponse == null ? "The server returns empty game state" : stateResponse.trim();
+                    if("ERROR-NOGAME".equals(error)){
+                        stop();
+                        SwingUtilities.invokeLater(() -> {
+                            statusUpdater.accept("This game no longer exists, it may have expired.");
+                            if(closeBoard != null){
+                                closeBoard.run();
+                            }
+                        });
+                        break;
+                    }else if ("ERROR-DB".equals(error)){
+                        updateStatus("Database error. Please try again later.");
+                    }else{
+                        updateStatus("Server error: " + error);
+                    }
+                    Thread.sleep(POLL_INTERVAL);
+                    continue;
+                }
                 int gameState = Integer.parseInt(stateResponse.trim());
                 
                 if(gameState == -1 || gameState == 0){
                     String boardResponse = proxy.getBoard(gameId);
-                    if(boardResponse != null && !boardResponse.startsWith("ERROR") && !boardResponse.equals(previousBoard)){
-                        List<Move> moves = parseBoard(boardResponse);
+                    List<Move> moves = new ArrayList<>();
+                    if(boardResponse != null && !boardResponse.startsWith("ERROR")){
+                        moves = parseBoard(boardResponse);
+                    }
+                    boolean isMyTurn = false;
+                    
+                    if(gameState == -1){
+                        isMyTurn = false;
+                    }else if (gameState == 0 && moves.isEmpty() && createdGame){
+                        isMyTurn = true;
+                    }else if (gameState ==0 && !moves.isEmpty()){
+                        int lastPlayerId = moves.get(moves.size() -1).getPlayerId();
+                        isMyTurn = (lastPlayerId != uid);
+                    }
+                    final boolean turn = isMyTurn;
+                    SwingUtilities.invokeLater(() -> {
+                        turnState.updateTurn(turn);
+                    });
+                    
+                    if (boardResponse != null && !boardResponse.startsWith("ERROR") && !boardResponse.equals(previousBoard)){
                         previousBoard = boardResponse;
+                        List<Move> finalMoves = new ArrayList<>(moves);
                         
                         SwingUtilities.invokeLater(() -> {
-                            boardUpdater.accept(moves);
-                            statusUpdater.accept(gameState == -1 ? "Waiting for opponent to join" : "Board updated");
+                            boardUpdater.accept(finalMoves);
                         });
                     }
+                    
                     
                     if (gameState == -1){
                         updateStatus("Waiting for opponent to join game");
                     }else{
-                        updateStatus("Game in progress");
+                        updateStatus(isMyTurn ? "Your turn" : "Opponent's turn");
                     }
                 }else if(gameState >= 1 && gameState <= 3){
                     final int finalState = gameState;
                     
                     SwingUtilities.invokeLater(() -> {
+                        turnState.updateTurn(false);
                         gameOverHandler.accept(finalState);
                     });
                     stop();
