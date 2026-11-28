@@ -6,12 +6,16 @@ C:\Users\Etho\Documents\GitHub\ET4437-Final\TicTacToeClient\src\main\java\et4437
 C:\Users\Etho\Documents\GitHub\ET4437-Final\TicTacToeClient\src\main\java\et4437\tictactoe\LeaderboardWindow.java
 C:\Users\Etho\Documents\GitHub\ET4437-Final\TicTacToeClient\src\main\java\et4437\tictactoe\LobbyTableListener.java
 C:\Users\Etho\Documents\GitHub\ET4437-Final\TicTacToeClient\src\main\java\et4437\tictactoe\LobbyWindow.java
+C:\Users\Etho\Documents\GitHub\ET4437-Final\TicTacToeClient\src\main\java\et4437\tictactoe\LoginWindow.java
 C:\Users\Etho\Documents\GitHub\ET4437-Final\TicTacToeClient\src\main\java\et4437\tictactoe\MoveActionListener.java
 C:\Users\Etho\Documents\GitHub\ET4437-Final\TicTacToeClient\src\main\java\et4437\tictactoe\OpenGamesTableModel.java
 C:\Users\Etho\Documents\GitHub\ET4437-Final\TicTacToeClient\src\main\java\et4437\tictactoe\PlayerStats.java
+C:\Users\Etho\Documents\GitHub\ET4437-Final\TicTacToeClient\src\main\java\et4437\tictactoe\RegisterWindow.java
 C:\Users\Etho\Documents\GitHub\ET4437-Final\TicTacToeClient\src\main\java\et4437\tictactoe\ScoreWindow.java
+C:\Users\Etho\Documents\GitHub\ET4437-Final\TicTacToeClient\src\main\java\et4437\tictactoe\StartWindow.java
 C:\Users\Etho\Documents\GitHub\ET4437-Final\TicTacToeClient\src\main\java\et4437\tictactoe\TicTacToeClient.java
 C:\Users\Etho\Documents\GitHub\ET4437-Final\TicTacToeClient\src\main\java\et4437\tictactoe\TurnSyncWorker.java
+C:\Users\Etho\Documents\GitHub\ET4437-Final\TicTacToeClient\src\main\java\et4437\tictactoe\UserSession.java
 C:\Users\Etho\Documents\GitHub\ET4437-Final\TicTacToeClient\src\main\java\et4437\tictactoe\WindowNavigation.java
 C:\Users\Etho\Documents\GitHub\ET4437-Final\TicTacToeClient\src\main\java\et4437\tictactoe\WSDLEndpointConfig.java
 C:\Users\Etho\Documents\GitHub\ET4437-Final\TicTacToeClient\target\generated-sources\jaxws-wsimport\com\tttws\TicTacToeWebService.java

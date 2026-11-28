@@ -4,30 +4,32 @@
  */
 package et4437.tictactoe;
 import javax.swing.*;
+import com.tttws.TicTacToeWS;
 /**
  *
  * @author kengo
  */
 public class WindowNavigation {
-    /*
     //Open startup window
-    public static void openStartupWindow(){
-        //Placeholder = StartupWindow
-        new startupWindow().setVisible(true);
+    public static void openStartupWindow(TicTacToeWS proxy){
+        new StartWindow(proxy).setVisible(true);
     }
     
     //Open login window
-    public static void openLoginWindow(){
+    public static void openLoginWindow(TicTacToeWS proxy, JFrame startWindow){
         //Placeholder = loginWindow
-        new loginWindow().setVisible(true);
+        new LoginWindow(proxy, startWindow).setVisible(true);
     }
+    
+    
+    
     
     //Open Registration window
-    public static void openRegistrationWindow(){
+    public static void openRegistrationWindow(TicTacToeWS proxy, JFrame startWindow){
         //Placeholder = registrationWindow
-        new registrationWindow().setVisible(true);
+        new RegisterWindow(proxy, startWindow).setVisible(true);
     }
-    
+    /*
     //Open Lobby window
     public static void openLobbyWindow(){
         //Placeholder = lobbyWindow
