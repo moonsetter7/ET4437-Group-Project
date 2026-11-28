@@ -74,7 +74,7 @@ public class MoveActionListener implements ActionListener{
                     return "Occupied";
                 }
                 if(!"0".equals(squareStatus)){
-                    return "Error " + squareStatus;
+                    throw new Exception("Unable to check square: " + squareStatus);
                 }
                 return proxy.takeSquare(x, y, gameId, playerId);
             }

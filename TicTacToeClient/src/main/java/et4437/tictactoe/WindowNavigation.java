@@ -22,6 +22,50 @@ public class WindowNavigation {
         new LoginWindow(proxy, startWindow).setVisible(true);
     }
     
+    private static void openJoinedGameBoard(TicTacToeWS proxy, int uid, int gameId){
+        GameBoardWindow boardWindow = new GameBoardWindow();
+        GameOverHandler gameOverHandler = new GameOverHandler(proxy, boardWindow, null);
+        GameTurnState turnState = new GameTurnState(false);
+        for (int x = 0; x<3; x++){
+            for (int y =0; y<3; y++){
+                MoveActionListener listener = new MoveActionListener(
+                proxy,
+                boardWindow,
+                x,
+                y,
+                gameId,
+                uid,
+                gameOverHandler,
+                "O",
+                turnState);
+                boardWindow.getBoardButton(x, y).addActionListener(listener);
+            }
+        }
+        TurnSyncWorker syncWorker = new TurnSyncWorker(
+        proxy,
+        gameId,
+        moves -> {
+            boardWindow.clearBoard();
+            for(TurnSyncWorker.Move move : moves){
+                String marker = move.getPlayerId() == uid ? "O" : "X";
+                boardWindow.setMarker(move.getX(),move.getY(),marker);
+                boardWindow.getBoardButton(move.getX(), move.getY()).setEnabled(false);
+            }
+        },
+        status -> boardWindow.setStatus(status),
+                outcome -> gameOverHandler.checkGameOver(gameId),
+                uid,
+                false,
+                turnState,
+                () -> boardWindow.dispose(),
+                null
+        );
+        Thread syncThread = new Thread(syncWorker);
+        syncThread.setDaemon(true);
+        syncThread.start();
+        boardWindow.setVisible(true);
+    }
+    
     
     
     
@@ -47,8 +91,27 @@ public class WindowNavigation {
             
             @Override
             public void joinGame(int gameId) {
-                // todo in step 3: proxy.joinGame(uid,gid) in a swingworker that opens "O" board
-                JOptionPane.showMessageDialog(null, "Joining isn't implemented yet (game " + gameId + ").");
+                new SwingWorker<String, Void>(){
+                    @Override
+                    protected String doInBackground() throws Exception{
+                        return proxy.joinGame(session.getUid(), gameId);
+                    }
+                    
+                    @Override
+                    protected void done(){
+                        try{
+                            String response = get();
+                            
+                            if(!"1".equals(response)){
+                                JOptionPane.showMessageDialog(null,"Unable to join game: " + response, "Join game error", JOptionPane.ERROR_MESSAGE);
+                                return;
+                            }
+                            WindowNavigation.openJoinedGameBoard(proxy,session.getUid(),gameId);
+                        }catch (Exception ex){
+                            JOptionPane.showMessageDialog(null, "Could not join game: " + ex.getMessage(),"Join game error", JOptionPane.ERROR_MESSAGE);
+                        }
+                    }
+                }.execute();
             }
             
             @Override

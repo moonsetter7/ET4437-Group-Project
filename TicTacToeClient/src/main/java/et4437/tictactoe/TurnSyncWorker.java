@@ -79,7 +79,9 @@ public class TurnSyncWorker implements Runnable{
                 int gameState = Integer.parseInt(stateResponse.trim());
                 
                 if(gameState == -1 || gameState == 0){
-                    timeoutCleaner.cancel();
+                    if(gameState == 0 && timeoutCleaner != null){
+                        timeoutCleaner.cancel();
+                    }
                     String boardResponse = proxy.getBoard(gameId);
                     List<Move> moves = new ArrayList<>();
                     if(boardResponse != null && !boardResponse.startsWith("ERROR")){
@@ -90,7 +92,7 @@ public class TurnSyncWorker implements Runnable{
                     if(gameState == -1){
                         isMyTurn = false;
                     }else if (gameState == 0 && moves.isEmpty() && createdGame){
-                        isMyTurn = false;
+                        isMyTurn = !createdGame;
                     }else if (gameState ==0 && !moves.isEmpty()){
                         int lastPlayerId = moves.get(moves.size() -1).getPlayerId();
                         isMyTurn = (lastPlayerId != uid);
