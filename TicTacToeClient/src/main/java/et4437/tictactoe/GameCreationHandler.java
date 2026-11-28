@@ -113,7 +113,13 @@ public class GameCreationHandler implements ActionListener{
     private void openGameBoard(int gameId){
         GameBoardWindow boardWindow = new GameBoardWindow();
         GameOverHandler gameOverHandler = new GameOverHandler(proxy,boardWindow, null);
-        GameTurnState turnState = new GameTurnState(true);
+        GameTurnState turnState = new GameTurnState(false);
+        GameTimeoutCleaner timeoutCleaner = new GameTimeoutCleaner(gameId, gid -> proxy.deleteGame(gid,uid),
+        () -> {
+            JOptionPane.showMessageDialog(boardWindow, "Game has expired since no one joined within 15 minutes.", "Game expired", JOptionPane.INFORMATION_MESSAGE);
+            boardWindow.dispose();
+        });
+        timeoutCleaner.start();
         for(int x =0; x < 3; x++){
             for (int y = 0; y< 3; y++){
                 MoveActionListener listener = 
@@ -130,6 +136,27 @@ public class GameCreationHandler implements ActionListener{
                 boardWindow.getBoardButton(x,y).addActionListener(listener);
             }
         }
+        TurnSyncWorker syncWorker = new TurnSyncWorker(proxy, gameId,
+        moves -> {
+            boardWindow.clearBoard();
+            for(TurnSyncWorker.Move move: moves){
+                String marker = move.getPlayerId() == uid ? "X" : "O";
+                boardWindow.setMarker(move.getX(),move.getY(),marker);
+                boardWindow.getBoardButton(move.getX(), move.getY()).setEnabled(false);
+            }
+        },
+            status -> System.out.println(status),
+                outcome -> gameOverHandler.checkGameOver(gameId),
+                uid,
+                true,
+                turnState,
+                () -> boardWindow.dispose(),
+                timeoutCleaner
+        );
+        Thread syncThread = new Thread(syncWorker);
+        syncThread.setDaemon(true);
+        syncThread.start();
+        
         boardWindow.setVisible(true);
     }
 }

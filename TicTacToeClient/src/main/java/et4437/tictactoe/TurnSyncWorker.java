@@ -36,7 +36,9 @@ public class TurnSyncWorker implements Runnable{
     
     private final Runnable closeBoard;
     
-    public TurnSyncWorker(TicTacToeWS proxy, int gameId, Consumer<List<Move>> boardUpdater, Consumer<String> statusUpdater, Consumer<Integer> gameOverHandler, int uid, boolean createdGame, GameTurnState turnState, Runnable closeBoard){
+    private final GameTimeoutCleaner timeoutCleaner;
+    
+    public TurnSyncWorker(TicTacToeWS proxy, int gameId, Consumer<List<Move>> boardUpdater, Consumer<String> statusUpdater, Consumer<Integer> gameOverHandler, int uid, boolean createdGame, GameTurnState turnState, Runnable closeBoard, GameTimeoutCleaner timeoutCleaner){
         this.proxy = proxy;
         this.gameId = gameId;
         this.boardUpdater = boardUpdater;
@@ -46,6 +48,7 @@ public class TurnSyncWorker implements Runnable{
         this.createdGame = createdGame;
         this.turnState = turnState;
         this.closeBoard = closeBoard;
+        this.timeoutCleaner = timeoutCleaner;
     }
     @Override
     public void run(){
@@ -76,6 +79,7 @@ public class TurnSyncWorker implements Runnable{
                 int gameState = Integer.parseInt(stateResponse.trim());
                 
                 if(gameState == -1 || gameState == 0){
+                    timeoutCleaner.cancel();
                     String boardResponse = proxy.getBoard(gameId);
                     List<Move> moves = new ArrayList<>();
                     if(boardResponse != null && !boardResponse.startsWith("ERROR")){
@@ -86,7 +90,7 @@ public class TurnSyncWorker implements Runnable{
                     if(gameState == -1){
                         isMyTurn = false;
                     }else if (gameState == 0 && moves.isEmpty() && createdGame){
-                        isMyTurn = true;
+                        isMyTurn = false;
                     }else if (gameState ==0 && !moves.isEmpty()){
                         int lastPlayerId = moves.get(moves.size() -1).getPlayerId();
                         isMyTurn = (lastPlayerId != uid);
