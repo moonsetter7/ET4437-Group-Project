@@ -145,7 +145,7 @@ public class GameCreationHandler implements ActionListener{
                 boardWindow.getBoardButton(move.getX(), move.getY()).setEnabled(false);
             }
         },
-            status -> System.out.println(status),
+            status -> boardWindow.setStatus(status),
                 outcome -> gameOverHandler.checkGameOver(gameId),
                 uid,
                 true,

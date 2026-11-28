@@ -14,6 +14,7 @@ import java.awt.event.*;
  */
 public class GameBoardWindow extends JFrame{
     private JButton[][] boardButtons;
+    private JLabel statusLabel;
     
     private static final int SIZE = 3;
     
@@ -54,10 +55,11 @@ public class GameBoardWindow extends JFrame{
         }
         add(boardPanel, BorderLayout.CENTER);
         
-        JLabel legend = new JLabel("Select your square",SwingConstants.CENTER);
-        legend.setFont(new Font("Arial", Font.PLAIN, 14));
+        statusLabel = new JLabel("Waiting for opponent to join", SwingConstants.CENTER);
+        statusLabel.setFont(new Font("Arial", Font.PLAIN, 14));
         
-        add(legend,BorderLayout.SOUTH);
+        add(statusLabel, BorderLayout.SOUTH);
+        
         
     }
     //Methods used for the game
@@ -85,6 +87,10 @@ public class GameBoardWindow extends JFrame{
                 boardButtons[x][y].setEnabled(true);
             }
         }
+    }
+    
+    public void setStatus(String message) {
+        statusLabel.setText(message);
     }
     
     public static void main(String[] args){
