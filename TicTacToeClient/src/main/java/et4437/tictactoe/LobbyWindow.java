@@ -2,13 +2,10 @@ package et4437.tictactoe;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -95,22 +92,19 @@ public class LobbyWindow extends JFrame {
         top.add(welcome, BorderLayout.NORTH);
         top.add(buttons, BorderLayout.CENTER);
 
-        // ---- centre: open games table ----
+        // open games table in the centre
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        table.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                if (e.getClickCount() == 2) { // double-click joins
-                    joinSelected();
-                }
-            }
-        });
+        // double click on a row or press join selected game to join a game
+        // they have the same listener so they behave identically
+        LobbyTableListener joinListener =
+                new LobbyTableListener(table, model, actions::joinGame);
+        table.addMouseListener(joinListener);
         JScrollPane scroll = new JScrollPane(table);
         scroll.setBorder(BorderFactory.createTitledBorder("Open games"));
 
         // ---- bottom: join button and status text ----
         JButton joinBtn = new JButton("Join Selected Game");
-        joinBtn.addActionListener(e -> joinSelected());
+        joinBtn.addActionListener(e -> joinListener.joinSelected());
 
         JPanel bottom = new JPanel(new BorderLayout(8, 0));
         bottom.setBorder(BorderFactory.createEmptyBorder(0, 8, 8, 8));
@@ -173,18 +167,6 @@ public class LobbyWindow extends JFrame {
                 return;
             }
         }
-    }
-
-    /** Joins the selected game, or asks the player to select one first. */
-    private void joinSelected() {
-        int row = table.getSelectedRow();
-        if (row < 0) {
-            JOptionPane.showMessageDialog(this,
-                    "Select a game from the list first.",
-                    "No game selected", JOptionPane.INFORMATION_MESSAGE);
-            return;
-        }
-        actions.joinGame(model.getGameId(table.convertRowIndexToModel(row)));
     }
 
     /** Stops the auto refresh timer when the window is closed. */
