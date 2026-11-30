@@ -87,14 +87,14 @@ public class TurnSyncWorker implements Runnable{
                     if(boardResponse != null && !boardResponse.startsWith("ERROR")){
                         moves = parseBoard(boardResponse);
                     }
-                    boolean isMyTurn = false;
-                    
-                    if(gameState == -1){
-                        isMyTurn = false;
-                    }else if (gameState == 0 && moves.isEmpty() && createdGame){
-                        isMyTurn = !createdGame;
-                    }else if (gameState ==0 && !moves.isEmpty()){
-                        int lastPlayerId = moves.get(moves.size() -1).getPlayerId();
+                    // Whose turn it is comes only from the move history:
+                    // empty board -> the creator (X) moves first (spec 5c, even
+                    // before anyone joins); otherwise whoever didn't make the last move.
+                    boolean isMyTurn;
+                    if (moves.isEmpty()) {
+                        isMyTurn = createdGame;
+                    } else {
+                        int lastPlayerId = moves.get(moves.size() - 1).getPlayerId();
                         isMyTurn = (lastPlayerId != uid);
                     }
                     final boolean turn = isMyTurn;
@@ -112,7 +112,7 @@ public class TurnSyncWorker implements Runnable{
                     }
                     
                     
-                    if (gameState == -1){
+                    if (gameState == -1 && !isMyTurn){
                         updateStatus("Waiting for opponent to join game");
                     }else{
                         updateStatus(isMyTurn ? "Your turn" : "Opponent's turn");
