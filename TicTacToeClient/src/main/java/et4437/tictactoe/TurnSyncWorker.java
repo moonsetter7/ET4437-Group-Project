@@ -87,9 +87,9 @@ public class TurnSyncWorker implements Runnable{
                     if(boardResponse != null && !boardResponse.startsWith("ERROR")){
                         moves = parseBoard(boardResponse);
                     }
-                    // Whose turn it is comes only from the move history:
-                    // empty board -> the creator (X) moves first (spec 5c, even
-                    // before anyone joins); otherwise whoever didn't make the last move.
+                    // whose turn it is depends on the move history
+                    // so an empty board -> the creator (marker x) moves first,
+                    // otherwise its whoever didn't make the last move.
                     boolean isMyTurn;
                     if (moves.isEmpty()) {
                         isMyTurn = createdGame;
