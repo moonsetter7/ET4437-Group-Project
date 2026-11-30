@@ -87,14 +87,17 @@ public class TurnSyncWorker implements Runnable{
                     if(boardResponse != null && !boardResponse.startsWith("ERROR")){
                         moves = parseBoard(boardResponse);
                     }
-                    // whose turn it is depends on the move history
-                    // so an empty board -> the creator (marker x) moves first,
-                    // otherwise its whoever didn't make the last move.
-                    boolean isMyTurn;
-                    if (moves.isEmpty()) {
+                    boolean isMyTurn = false;
+                    
+                    if(gameState == -1){
+                        // Spec 5c: the creator makes the first move straight away,
+                        // before anyone has joined. Once it is made, they just wait.
+                        isMyTurn = createdGame && moves.isEmpty();
+                    }else if (gameState == 0 && moves.isEmpty()){
+                        // Creator always moves first; the joiner waits for it.
                         isMyTurn = createdGame;
-                    } else {
-                        int lastPlayerId = moves.get(moves.size() - 1).getPlayerId();
+                    }else if (gameState ==0 && !moves.isEmpty()){
+                        int lastPlayerId = moves.get(moves.size() -1).getPlayerId();
                         isMyTurn = (lastPlayerId != uid);
                     }
                     final boolean turn = isMyTurn;
@@ -112,8 +115,9 @@ public class TurnSyncWorker implements Runnable{
                     }
                     
                     
-                    if (gameState == -1 && !isMyTurn){
-                        updateStatus("Waiting for opponent to join game");
+                    if (gameState == -1){
+                        updateStatus(isMyTurn ? "Your turn - make the first move"
+                                : "Waiting for opponent to join game");
                     }else{
                         updateStatus(isMyTurn ? "Your turn" : "Opponent's turn");
                     }
