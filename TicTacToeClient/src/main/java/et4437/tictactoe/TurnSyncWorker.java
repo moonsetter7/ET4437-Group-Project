@@ -38,7 +38,9 @@ public class TurnSyncWorker implements Runnable{
     
     private final GameTimeoutCleaner timeoutCleaner;
     
-    public TurnSyncWorker(TicTacToeWS proxy, int gameId, Consumer<List<Move>> boardUpdater, Consumer<String> statusUpdater, Consumer<Integer> gameOverHandler, int uid, boolean createdGame, GameTurnState turnState, Runnable closeBoard, GameTimeoutCleaner timeoutCleaner){
+    public TurnSyncWorker(TicTacToeWS proxy, int gameId, Consumer<List<Move>> boardUpdater, Consumer<String> statusUpdater, 
+            Consumer<Integer> gameOverHandler, int uid, boolean createdGame, GameTurnState turnState, Runnable closeBoard, 
+            GameTimeoutCleaner timeoutCleaner){
         this.proxy = proxy;
         this.gameId = gameId;
         this.boardUpdater = boardUpdater;
@@ -119,11 +121,24 @@ public class TurnSyncWorker implements Runnable{
                     }
                 }else if(gameState >= 1 && gameState <= 3){
                     final int finalState = gameState;
+                    String finalBoardResponse = proxy.getBoard(gameId);
                     
+                    if(finalBoardResponse != null && !finalBoardResponse.trim().startsWith("ERROR") && !finalBoardResponse.equals(previousBoard)){
+                    previousBoard = finalBoardResponse;
+                    List<Move> finalMoves = parseBoard(finalBoardResponse);
                     SwingUtilities.invokeLater(() -> {
+                        boardUpdater.accept(finalMoves);
                         turnState.updateTurn(false);
                         gameOverHandler.accept(finalState);
                     });
+                    }else{
+                        SwingUtilities.invokeLater(() -> {
+                        turnState.updateTurn(false);
+                        gameOverHandler.accept(finalState);
+                    });
+                    }
+                    
+                    
                     stop();
                     break;
             }else{
