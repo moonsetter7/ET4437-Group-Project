@@ -15,6 +15,8 @@ public class GameOverHandler {
     private TicTacToeWS proxy;
     private GameBoardWindow boardWindow;
     private Consumer<Integer> scoreUpdater;
+    // set once this board has shown the result, so the dialog only appears once
+    private boolean gameEnded = false;
     
     public GameOverHandler(TicTacToeWS proxy, GameBoardWindow boardWindow, Consumer<Integer> scoreUpdater){
         this.proxy = proxy;
@@ -61,6 +63,11 @@ public class GameOverHandler {
         worker.execute();
     }
     private void endGame(int gameId, int outcome, String message){
+        // the mover reaches here twice (after their move and from the sync thread)
+        if(gameEnded){
+            return;
+        }
+        gameEnded = true;
         try{
             String response = proxy.setGameState(gameId,outcome);
             
