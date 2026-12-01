@@ -79,8 +79,8 @@ Owners follow the "To fix" sheet where a row exists, otherwise whoever wrote the
 The server **does not enforce turns**: `takeSquare` only checks that the square is free. All turn control has to happen on the client.
 
 - [x] **Board for the joining player (row I).** Done in `a7dafa0` as `WindowNavigation.openJoinedGameBoard`: marker "O", `createdGame = false`, a shared `GameTurnState` and its own `TurnSyncWorker`. It is a near-copy of `GameCreationHandler.openGameBoard` rather than one shared method, so any fix to one board (callbacks, close handling) has to be made in both. Merging them is optional cleanup. **Owner: Kengo.**
-- [ ] **Join flow, remaining checks (row H).** The call itself works (§4.1). Still missing: **Owner: Ivan.**
-  - [ ] Refuse a game whose creator is `session.getUsername()`. The server doesn't check, and joining your own game leaves both boards with the same uid, so it is never "your turn" on either.
+- [x] **Join flow, remaining checks (row H).** The call itself works (§4.1). Still missing: **Owner: Ivan.**
+  - [x] Refuse a game whose creator is `session.getUsername()`. The server doesn't check, and joining your own game leaves both boards with the same uid, so it is never "your turn" on either.
   - [ ] Refresh the open games list after a failed join.
 - [x] **One shared turn state per board.** Done with `GameTurnState`, one instance per board shared by all 9 `MoveActionListener`s (row B). The unused `myTurn` field and `setMyTurn()` were removed in `fa88e47`. **Owner: Kengo.**
 - [x] **Work out whose turn it is from `getBoard()`.** Done in `TurnSyncWorker` (`ed7abed`): on an empty board the creator moves (even before anyone joins, spec §5c); otherwise it's whoever didn't make the last move. **Owner: Kengo, fixed by Ivan.**

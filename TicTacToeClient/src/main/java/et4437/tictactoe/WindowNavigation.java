@@ -6,6 +6,8 @@ package et4437.tictactoe;
 import javax.swing.*;
 import com.tttws.TicTacToeWS;
 import java.util.function.Supplier;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 /**
  *
  * @author kengo
@@ -63,6 +65,14 @@ public class WindowNavigation {
         Thread syncThread = new Thread(syncWorker);
         syncThread.setDaemon(true);
         syncThread.start();
+        // stop polling the server when the joiner's board is closed by listening
+        // to board's window status, and tells thread to stop upon window close
+        boardWindow.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosed(WindowEvent e) {
+                syncWorker.stop();
+            }
+        });
         boardWindow.setVisible(true);
     }
     
