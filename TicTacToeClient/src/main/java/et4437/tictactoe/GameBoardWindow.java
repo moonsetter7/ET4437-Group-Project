@@ -20,11 +20,12 @@ public class GameBoardWindow extends JFrame{
     
     //GUI for the game board
     public GameBoardWindow(){
-        setTitle("TicTacToe");
+        BaseWindow.configureFrame(this, "Tic Tac Toe - Game");
+        // the 3x3 grid needs a square window, so override the standard size
         setSize(500,500);
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
-        setResizable(false);
+        // frames add components straight to the content pane, so colour it too
+        BaseWindow.configurePanel((JPanel) getContentPane());
         
         setLayout(new BorderLayout(10,10));
         
@@ -34,6 +35,7 @@ public class GameBoardWindow extends JFrame{
         add(title, BorderLayout.NORTH);
         
         JPanel boardPanel = new JPanel(new GridLayout(SIZE,SIZE, 5, 5));
+        BaseWindow.configurePanel(boardPanel);
         
         boardButtons = new JButton[SIZE][SIZE];
         
