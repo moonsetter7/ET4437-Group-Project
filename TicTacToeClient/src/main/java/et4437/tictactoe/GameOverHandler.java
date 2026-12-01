@@ -39,11 +39,11 @@ public class GameOverHandler {
                             break;
                             
                         case"1":
-                            endGame(gameId,1,"Player 1 wins");
+                            endGame(gameId,1,"Player 1 (X) wins");
                             break;
                         
                         case "2":
-                            endGame(gameId, 2, "Player 2 wins");
+                            endGame(gameId, 2, "Player 2 (O) wins");
                             break;
                             
                         case "3":
