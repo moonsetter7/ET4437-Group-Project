@@ -97,7 +97,7 @@ public class LobbyWindow extends JFrame {
         // double click on a row or press join selected game to join a game
         // they have the same listener so they behave identically
         LobbyTableListener joinListener =
-                new LobbyTableListener(table, model, actions::joinGame);
+                new LobbyTableListener(table, model, username, actions::joinGame);
         table.addMouseListener(joinListener);
         JScrollPane scroll = new JScrollPane(table);
         scroll.setBorder(BorderFactory.createTitledBorder("Open games"));
