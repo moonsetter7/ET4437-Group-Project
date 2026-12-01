@@ -57,7 +57,9 @@ public class LeaderboardWindow extends JFrame {
      * @param leagueTableSource supplies the raw text of proxy.leagueTable()
      */
     public LeaderboardWindow(Supplier<String> leagueTableSource) {
-        super("Tic Tac Toe - Leaderboard");
+        BaseWindow.configureFrame(this, "Tic Tac Toe - Leaderboard");
+        // frames add components straight to the content pane, so colour it too
+        BaseWindow.configurePanel((JPanel) getContentPane());
         this.source = leagueTableSource;
 
         JTable table = new JTable(model);
@@ -73,16 +75,13 @@ public class LeaderboardWindow extends JFrame {
         refreshBtn.addActionListener(e -> refresh());
 
         JPanel bottom = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        BaseWindow.configurePanel(bottom);
         bottom.add(refreshBtn);
         bottom.add(statusLabel);
 
         add(scroll, BorderLayout.CENTER);
         add(bottom, BorderLayout.SOUTH);
 
-        // Closing this window must NOT exit the whole application
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setSize(500, 350);
-        setLocationRelativeTo(null);
         refresh();
     }
 

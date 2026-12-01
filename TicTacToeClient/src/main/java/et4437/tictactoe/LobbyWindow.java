@@ -64,7 +64,11 @@ public class LobbyWindow extends JFrame {
      * @param actions  callbacks the lobby uses to reach the web service
      */
     public LobbyWindow(String username, LobbyActions actions) {
-        super("Tic Tac Toe - Lobby");
+        BaseWindow.configureFrame(this, "Tic Tac Toe - Lobby");
+        // closing the lobby exits the app (BaseWindow defaults to dispose)
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        // frames add components straight to the content pane, so colour it too
+        BaseWindow.configurePanel((JPanel) getContentPane());
         this.actions = actions;
 
         // ---- top: welcome text and action buttons ----
@@ -82,12 +86,14 @@ public class LobbyWindow extends JFrame {
         refreshBtn.addActionListener(e -> refresh());
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        BaseWindow.configurePanel(buttons);
         buttons.add(createBtn);
         buttons.add(scoresBtn);
         buttons.add(boardBtn);
         buttons.add(refreshBtn);
 
         JPanel top = new JPanel(new BorderLayout());
+        BaseWindow.configurePanel(top);
         top.setBorder(BorderFactory.createEmptyBorder(8, 8, 0, 8));
         top.add(welcome, BorderLayout.NORTH);
         top.add(buttons, BorderLayout.CENTER);
@@ -107,6 +113,7 @@ public class LobbyWindow extends JFrame {
         joinBtn.addActionListener(e -> joinListener.joinSelected());
 
         JPanel bottom = new JPanel(new BorderLayout(8, 0));
+        BaseWindow.configurePanel(bottom);
         bottom.setBorder(BorderFactory.createEmptyBorder(0, 8, 8, 8));
         bottom.add(joinBtn, BorderLayout.WEST);
         bottom.add(statusLabel, BorderLayout.CENTER);
@@ -119,9 +126,6 @@ public class LobbyWindow extends JFrame {
         refreshTimer = new javax.swing.Timer(AUTO_REFRESH_MS, e -> refresh());
         refreshTimer.start();
 
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(560, 400);
-        setLocationRelativeTo(null);
         refresh(); // first load
     }
 

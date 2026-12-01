@@ -112,7 +112,7 @@ The server **does not enforce turns**: `takeSquare` only checks that the square 
 - [ ] `GameOverHandler.endGame` calls `setGameState` on the Swing thread (EDT), from `checkGameOver`'s `done()`. The window can freeze briefly while that one SOAP call runs, longer if the server is slow. State it as a limitation in the report. **Owner: All (report note).**
 - [ ] Remove unused code: `cellX` and `cellY` and the `main` method in `GameBoardWindow`, and the duplicate `JFrame` import in `LoginWindow`. **Owner: Kengo (`GameBoardWindow`), Ivan (`LoginWindow`).**
 - [ ] Add a logout button, or at least make sure closing the lobby exits cleanly. It currently uses `EXIT_ON_CLOSE`. **Owner: Ivan.**
-- [ ] Apply one consistent look across the windows: `BaseWindow` colours on the lobby, score, leaderboard and board windows (Design/Appearance is worth 4 marks). **Owner: All.**
+- [x] Apply one consistent look across the windows. Every window now calls `BaseWindow.configureFrame` and colours its panels (and content pane) with `BaseWindow.configurePanel`. The game board (500×500, square grid) and score window (340×280) override the standard 600×400 size, and the lobby overrides the close operation to `EXIT_ON_CLOSE`. **Owner: All, done by Ivan.**
 - [ ] Stop tracking build output: `target/` is committed for both projects (`ed7abed` changed a tracked `createdFiles.lst`). Add `target/` to `.gitignore`, then run `git rm -r --cached TicTacToeClient/target TicTacToeWS/target`. **Owner: Ivan.**
 - [ ] Add a comment header and `@author` to every Java file (spec §13). Several files still carry the NetBeans licence-template boilerplate. **Owner: All (each their own files).**
 

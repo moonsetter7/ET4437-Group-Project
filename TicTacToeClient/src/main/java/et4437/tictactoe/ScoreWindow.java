@@ -40,7 +40,12 @@ public class ScoreWindow extends JFrame {
      * @param leagueTableSource supplies the raw text of proxy.leagueTable()
      */
     public ScoreWindow(String username, Supplier<String> leagueTableSource) {
-        super("Tic Tac Toe - My Scores");
+        BaseWindow.configureFrame(this, "Tic Tac Toe - My Scores");
+        // only a few labels, so override the standard size with a smaller one
+        setSize(340, 280);
+        setLocationRelativeTo(null);
+        // frames add components straight to the content pane, so colour it too
+        BaseWindow.configurePanel((JPanel) getContentPane());
         this.username = username;
         this.source = leagueTableSource;
 
@@ -49,6 +54,7 @@ public class ScoreWindow extends JFrame {
         title.setBorder(BorderFactory.createEmptyBorder(12, 8, 4, 8));
 
         JPanel grid = new JPanel(new GridLayout(4, 2, 10, 10));
+        BaseWindow.configurePanel(grid);
         grid.setBorder(BorderFactory.createEmptyBorder(8, 40, 8, 40));
         grid.add(new JLabel("Games played:"));
         grid.add(playedValue);
@@ -62,6 +68,7 @@ public class ScoreWindow extends JFrame {
         JButton refreshBtn = new JButton("Refresh");
         refreshBtn.addActionListener(e -> refresh());
         JPanel bottom = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        BaseWindow.configurePanel(bottom);
         bottom.add(refreshBtn);
         bottom.add(statusLabel);
 
@@ -69,10 +76,6 @@ public class ScoreWindow extends JFrame {
         add(grid, BorderLayout.CENTER);
         add(bottom, BorderLayout.SOUTH);
 
-        // Closing this window must NOT exit the whole application
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setSize(340, 280);
-        setLocationRelativeTo(null);
         refresh();
     }
 
