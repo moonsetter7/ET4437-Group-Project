@@ -8,7 +8,7 @@ import javax.swing.*;
 import java.awt.*;
 /**
  *
- * @author kengo
+ * @author Kengo
  */
 public class BaseWindow {
     //Basic window size

@@ -21,6 +21,8 @@ import javax.swing.SwingWorker;
  * (showAllMyGames does not include the game result, so it cannot be used
  * for scores.) The text is supplied through a Supplier so the window can be
  * tested without the web service; pass () -> proxy.leagueTable() later.
+ *
+ * @author Logan
  */
 public class ScoreWindow extends JFrame {
 

@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 
 /**
  *
- * @author kengo
+ * @author Kengo
  */
 public class GameOverHandler {
     private TicTacToeWS proxy;

@@ -7,7 +7,7 @@ package et4437.tictactoe;
 
 /**
  *
- * @author kengo
+ * @author Kengo
  */
 public class GameTurnState {
     private volatile boolean myTurn;

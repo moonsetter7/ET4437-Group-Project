@@ -10,7 +10,7 @@ import java.awt.event.*;
 
 /**
  *
- * @author kengo
+ * @author Kengo
  */
 public class GameBoardWindow extends JFrame{
     private JButton[][] boardButtons;

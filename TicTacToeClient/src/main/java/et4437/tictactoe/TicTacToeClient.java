@@ -10,7 +10,7 @@ import javax.swing.SwingUtilities;
 
 /**
  * This client consumes the tictactoe web service, opening the start window.
- * @author Etho
+ * @author Ivan
  */
 public class TicTacToeClient {
     

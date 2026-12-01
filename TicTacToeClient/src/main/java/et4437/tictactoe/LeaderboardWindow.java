@@ -29,6 +29,8 @@ import javax.swing.table.DefaultTableModel;
  *
  * Note: leagueTable only contains games with two players, so a registered
  * user who has never played a game will not appear in the list.
+ *
+ * @author Logan
  */
 public class LeaderboardWindow extends JFrame {
 

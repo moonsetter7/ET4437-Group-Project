@@ -14,7 +14,7 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
 /**
  *
- * @author kengo
+ * @author Kengo
  */
 public class GameCreationHandler implements ActionListener{
     

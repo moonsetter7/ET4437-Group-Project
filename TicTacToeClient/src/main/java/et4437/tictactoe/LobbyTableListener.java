@@ -15,6 +15,8 @@ import javax.swing.SwingUtilities;
  * listener does not talk to the web service: it finds the selected game id
  * and hands it to the supplied callback (which will call proxy.joinGame
  * and open the board).
+ *
+ * @author Logan
  */
 public class LobbyTableListener extends MouseAdapter {
 

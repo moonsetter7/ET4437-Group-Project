@@ -15,6 +15,8 @@ import javax.swing.table.DefaultTableModel;
  *
  * On failure the service returns "ERROR-NOGAMES" (no open games) or
  * "ERROR-DB" (database problem) instead.
+ *
+ * @author Logan
  */
 public class OpenGamesTableModel extends DefaultTableModel {
 

@@ -22,6 +22,8 @@ import javax.swing.SwingUtilities;
  * cancel() is called. The web service itself refuses to delete a game that
  * has already started (it answers "ERROR-GAMESTARTED"), so even a late
  * cancel can never remove a game in progress.
+ *
+ * @author Logan
  */
 public class GameTimeoutCleaner implements Runnable {
 

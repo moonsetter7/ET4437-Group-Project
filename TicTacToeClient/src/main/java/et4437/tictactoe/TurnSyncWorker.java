@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.function.Consumer;
 /**
  *
- * @author kengo
+ * @author Kengo
  */
 public class TurnSyncWorker implements Runnable{
     private final TicTacToeWS proxy;

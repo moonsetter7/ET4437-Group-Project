@@ -24,7 +24,7 @@ import javax.swing.SwingWorker;
 /**
  * Starting window. Offers client two distinct choices: 'Login using existing
  * credentials', or 'Create an account (register)' using JButtons.
- * @author Etho
+ * @author Ivan
  */
 public class StartWindow extends JFrame {
     /**

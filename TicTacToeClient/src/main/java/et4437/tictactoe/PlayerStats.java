@@ -14,6 +14,8 @@ import java.util.Map;
  * where gamestate is: -1 waiting, 0 in progress, 1 player 1 won,
  * 2 player 2 won, 3 draw. Only games with state 1, 2 or 3 count towards
  * a record. Used by both ScoreWindow and LeaderboardWindow.
+ *
+ * @author Logan
  */
 public class PlayerStats {
 

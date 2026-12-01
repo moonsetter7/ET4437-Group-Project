@@ -12,7 +12,7 @@ import jakarta.xml.ws.BindingProvider;
 
 /**
  *
- * @author kengo
+ * @author Kengo
  */
 public class WSDLEndpointConfig {
     private static final String DEFAULT_ENDPOINT = "http://localhost:8080/TicTacToeWS/TicTacToeWebService";
