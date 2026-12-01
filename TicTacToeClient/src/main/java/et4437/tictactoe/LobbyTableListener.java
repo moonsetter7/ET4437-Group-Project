@@ -21,15 +21,18 @@ public class LobbyTableListener extends MouseAdapter {
     private final JTable table;
     private final OpenGamesTableModel model;
     private final IntConsumer onJoin;
+    private final String username; 
 
     /**
      * @param table  the open games table
      * @param model  the model behind the table
+     * @param username the username of the player
      * @param onJoin called with the game id when the player joins a game
      */
-    public LobbyTableListener(JTable table, OpenGamesTableModel model, IntConsumer onJoin) {
+    public LobbyTableListener(JTable table, OpenGamesTableModel model, String username, IntConsumer onJoin) {
         this.table = table;
         this.model = model;
+        this.username = username;
         this.onJoin = onJoin;
     }
 
@@ -52,6 +55,15 @@ public class LobbyTableListener extends MouseAdapter {
             JOptionPane.showMessageDialog(table,
                     "Select a game from the list first.",
                     "No game selected", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        // prevent joining your own game
+        int modelRow = table.convertRowIndexToModel(row);
+        String creator = String.valueOf(model.getValueAt(modelRow, 1));
+        if(creator.equals(username)) {
+            JOptionPane.showMessageDialog(table,
+                    "You can't join your own game",
+                    "Join game", JOptionPane.WARNING_MESSAGE);
             return;
         }
         int gameId = model.getGameId(table.convertRowIndexToModel(row));
