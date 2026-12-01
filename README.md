@@ -3,7 +3,7 @@
 A Java Swing client for the provided **TicTacToeWS** SOAP web service (GlassFish 8 + MySQL via XAMPP).
 Group: Ivan, Kengo, Logan. Report (PDF, ≤20 pages) and client ZIP are due on Brightspace **4/12/2026**. Demos are in weeks 12 and 13.
 
-> This README covers `ivanbranch` as of commit `93e2b65`. Update the checklists as items land. Per-item owners and status are tracked in the **"To fix"** tab of the ET4437 Project spreadsheet (row letters are referenced below).
+> This README covers `main` as of commit `196f220`. Update the checklists as items land. Per-item owners and status are tracked in the **"To fix"** tab of the ET4437 Project spreadsheet (row letters are referenced below).
 
 ---
 
@@ -41,19 +41,21 @@ The endpoint defaults to `http://localhost:8080/TicTacToeWS/TicTacToeWebService`
 | Start window | ✅ Works | Ivan | `StartWindow` offers Login or Create account. Closing it exits the app. |
 | **Registration** (2) | ✅ Works end-to-end | Ivan | `RegisterWindow` calls `proxy.register` on a background thread. It handles `ERROR-REPEAT` and other errors, blocks `'` characters, then opens Login with the username pre-filled. |
 | **Login** (2) | ✅ Works | Ivan | `LoginWindow` calls `proxy.login` off the EDT, builds a `UserSession`, shows a confirmation, then opens the lobby via `WindowNavigation.openLobbyWindow` and closes the start and login windows. |
-| Lobby window | ✅ Wired | Logan (UI), Ivan (wiring) | `WindowNavigation.openLobbyWindow(proxy, session)` implements `LobbyActions` and opens `LobbyWindow`: Create, My Scores, Leaderboard, Refresh, and a JTable that auto-refreshes every 5 s. Join is still a placeholder dialog. |
+| Lobby window | ✅ Wired | Logan (UI), Ivan (wiring) | `WindowNavigation.openLobbyWindow(proxy, session)` implements `LobbyActions` and opens `LobbyWindow`: Create, My Scores, Leaderboard, Refresh, and a JTable that auto-refreshes every 5 s. Double-clicking a row and the Join Selected Game button both go through one `LobbyTableListener`. |
 | **List of open games** (2) | ✅ Works | Logan | `fetchOpenGames()` → `proxy.showOpenGames()`, parsed by `OpenGamesTableModel` (handles `ERROR-NOGAMES` and `ERROR-DB`). |
-| **Create a game** (3) | 🟡 Partially works | Kengo | Lobby → `new GameCreationHandler(proxy, uid, null, null).start()` calls `newGame(uid)` off the EDT and opens a board with "X" listeners and a shared `GameTurnState`. It never starts the sync thread or the timeout cleaner (To fix row J). |
+| **Create a game** (3) | ✅ Wired, not yet tested with two clients | Kengo | Lobby → `GameCreationHandler.start()` calls `newGame(uid)` off the EDT. `openGameBoard` then builds an "X" board with one shared `GameTurnState`, starts the `GameTimeoutCleaner`, and starts a `TurnSyncWorker` on a daemon thread (`457f062`, `a7dafa0`). The creator can move before anyone joins (spec §5c), after which the status reads "Waiting for opponent to join game". |
+| **Joining a game** (2) | 🟡 Works, no self-join check | Kengo (code), Ivan (row H) | `LobbyActions.joinGame` calls `proxy.joinGame(session.getUid(), gid)` in a `SwingWorker`. On `"1"` it opens an "O" board through `WindowNavigation.openJoinedGameBoard`, which has its own `TurnSyncWorker` (`a7dafa0`). Nothing stops a player joining their own game, and the list isn't refreshed after a failed join. |
 | **Score board** (3) | ✅ Wired | Logan | `ScoreWindow` and `PlayerStats` compute W/L/D from `leagueTable()`, supplied by the lobby. Only meaningful once finished games call `setGameState`. |
 | **Leader board** (4) | ✅ Wired | Logan | `LeaderboardWindow` ranks players by wins, then fewest losses, and has a sortable table. Same supplier. |
-| **Delete unstarted games** (2) | 🟡 Logic ready | Logan | `GameTimeoutCleaner` (a Runnable) waits 15 min, then calls `deleteGame(gid, uid)` and can be cancelled. It is never started (row J). |
-| Game board UI | 🟡 Built | Kengo | `GameBoardWindow` is a 3×3 grid of JButtons, indexed `[x][y]` to match spec Appendix A. It has no turn or status label yet; the bottom label is hardcoded to "Select your square". |
-| Making a move | 🟡 Partially works | Kengo | `MoveActionListener` checks the shared `GameTurnState` (`tryBeginMove` / `moveSucceeded` / `moveFailed`), calls `checkSquare` then `takeSquare`, places the marker and calls `GameOverHandler.checkGameOver`. |
-| Opponent sync thread | 🟡 Written, unused | Kengo | `TurnSyncWorker` polls `getGameState` and `getBoard` every 1 s, handles `ERROR-NOGAME` (closes the board) and `ERROR-DB`, works out whose turn it is from the last move's pid, and updates `GameTurnState`. Nothing constructs it yet (row J). |
-| **Joining a game** (2) | ❌ Missing | Ivan | `LobbyActions.joinGame` shows a placeholder. Nothing calls `proxy.joinGame` yet (rows H and I). |
-| **Play a game** (12) | ❌ Not playable between two clients | Kengo (lead), with Ivan | See §4.2. |
+| **Delete unstarted games** (2) | ✅ Wired | Logan (cleaner), Kengo (wiring) | `GameTimeoutCleaner` starts when the creator's board opens. After 15 min it calls `deleteGame(gid, uid)`, tells the creator and closes the board. `TurnSyncWorker` cancels it once the game state reaches 0 (`457f062`). |
+| Game board UI | ✅ Built | Kengo | `GameBoardWindow` is a 3×3 grid of JButtons, indexed `[x][y]` to match spec Appendix A, with a status label (`setStatus`) that `TurnSyncWorker` keeps up to date: "Your turn", "Opponent's turn", "Waiting for opponent to join game" (`df2d0f5`). |
+| Making a move | ✅ Works | Kengo | `MoveActionListener` checks the shared `GameTurnState` (`tryBeginMove` / `moveSucceeded` / `moveFailed`), calls `checkSquare` then `takeSquare`, handles `ERROR-TAKEN`, treats any other `checkSquare` reply as an error, places the marker and calls `GameOverHandler.checkGameOver` (`fa88e47`). |
+| Opponent sync thread | ✅ Running | Kengo, Ivan (turn rule) | `TurnSyncWorker` runs for both players. It polls `getGameState` and `getBoard` every 1 s, redraws the board, updates the status label and `GameTurnState`, cancels the timeout cleaner when someone joins, and closes the board on `ERROR-NOGAME`. Turn rule (`ed7abed`): on an empty board the creator moves; otherwise it's whoever didn't make the last move. |
+| **Play a game** (12) | 🟡 Playable in code, not yet tested with two clients | Kengo (lead), with Ivan | The remaining problems are in §4.2: the game-over flow runs on both clients and twice on the mover's, results say "Player 1 wins" instead of "You win/lose", the other player never sees the winning move, and a closed joiner board keeps polling. |
 
-The shared UI helpers are `BaseWindow` (sizes and colours) and `WindowNavigation`. `WindowNavigation` opens the start, login, register and lobby windows; the score and leaderboard windows are opened from the `LobbyActions` methods. Its old commented-out placeholders for the game, score and leaderboard windows can be deleted.
+The shared UI helpers are `BaseWindow` (sizes and colours) and `WindowNavigation`. `WindowNavigation` opens the start, login, register and lobby windows and the joining player's board; the score and leaderboard windows are opened from the `LobbyActions` methods. Its old commented-out placeholders for the game, score and leaderboard windows can be deleted.
+
+**Close handling (creator's board):** `GameCreationHandler.openGameBoard` adds a `windowClosed` listener (from Logan's `loganbranch` change, applied to `main` by hand, not by merging the branch). Closing the creator's board stops its `TurnSyncWorker` and calls `deleteGame(gid, uid)` on a background thread. That is safe whenever the board closes: the server only deletes a game when `p1 = uid AND p2 IS NULL`, and answers `ERROR-GAMESTARTED` otherwise. The `GameTimeoutCleaner` is not cancelled on close, but it does nothing harmful afterwards: at 15 min its `deleteGame` gets `ERROR-GAMESTARTED`, so it shows no dialog.
 
 ---
 
@@ -66,45 +68,48 @@ Owners follow the "To fix" sheet where a row exists, otherwise whoever wrote the
 - [x] **`WindowNavigation.openLobbyWindow(proxy, session)`**: builds a `LobbyWindow` with a `LobbyActions` implementation (row H): **Owner: Ivan.**
   - [x] `fetchOpenGames()` → `proxy.showOpenGames()`
   - [x] `createGame()` → `new GameCreationHandler(proxy, uid, null, null).start()`. `start()` is a no-event entry point, and the create button is null-guarded.
-  - [ ] `joinGame(gid)` → the join flow (§4.2). Currently a placeholder dialog.
+  - [x] `joinGame(gid)` → `proxy.joinGame(session.getUid(), gid)` in a `SwingWorker`, then `openJoinedGameBoard` on `"1"` (Kengo, `a7dafa0`). See §4.2 for what's left.
   - [x] `showScores()` → `new ScoreWindow(session.getUsername(), <Supplier calling proxy.leagueTable()>)`
   - [x] `showLeaderboard()` → `new LeaderboardWindow(<same Supplier>)`
 - [x] **`LoginWindow.onLoginSuccess`** calls `openLobbyWindow`, then disposes the login and start windows (spec §5). The stale TODO comment above the method can be removed. **Owner: Ivan.**
-- [ ] Delete either `LobbyTableListener` or the anonymous double-click listener inside `LobbyWindow`. Right now they duplicate each other, and `LobbyTableListener` is unused. **Owner: Logan.**
+- [x] **`LobbyWindow` now uses `LobbyTableListener`** (To fix row N, commit `196f220`). One listener, built with `actions::joinGame`, handles both the double-click and the Join Selected Game button. The anonymous double-click listener and `LobbyWindow`'s private `joinSelected()` were removed. A double-click now only joins with the left button, and joins the row under the cursor. **Owner: Logan (file), done by Ivan.**
 
 ### 4.2 Gameplay (worth 12 marks, the biggest gap)
 
 The server **does not enforce turns**: `takeSquare` only checks that the square is free. All turn control has to happen on the client.
 
-- [ ] **Shared open-board method (row I).** Move `GameCreationHandler.openGameBoard` out into a shared method, e.g. `openGameBoard(proxy, gid, uid, marker, createdGame)`, used by both create and join. It builds the board, creates one `GameTurnState(createdGame)`, attaches the 9 listeners with the right marker, and starts the `TurnSyncWorker` (row J). Agree between Ivan and Kengo who writes it. **Owner: Kengo / Ivan (agree who).**
-- [ ] **Join flow (row H)**: call `proxy.joinGame(session.getUid(), gid)` (uid first; both are `int`, so a swap compiles silently) in a `SwingWorker`. If it returns `"1"`, call the shared open-board method with `"O"` and `createdGame = false`. Otherwise show an error and refresh the list. Stop players from joining their own game; compare the creator with `session.getUsername()`, since the server doesn't check. **Owner: Ivan.**
-- [x] **One shared turn state per board.** Done with `GameTurnState`, one instance per board shared by all 9 `MoveActionListener`s (row B). `MoveActionListener` still has an unused `myTurn` field and `setMyTurn()` that can be deleted. **Owner: Kengo.**
-- [x] **Work out whose turn it is from `getBoard()`.** Done in `TurnSyncWorker`: your turn if the board is empty and you created the game, or if the last move's pid isn't yours. Takes effect once the worker is started. **Owner: Kengo.**
-- [ ] **Start a `TurnSyncWorker` thread for every open board**, using `new Thread(worker).start()`. Spec §6 makes threading essential. Its callbacks should: **Owner: Kengo.**
-  - `boardUpdater`: draw the opponent's moves (X for player 1, O for player 2), then enable empty squares only when it's your turn
-  - `statusUpdater`: show the text in a status label on the board, which needs to be added (e.g. "Your turn" or "Waiting for opponent…")
-  - `gameOverHandler`: disable the board and show win, loss or draw **from this player's point of view**
-  - Stop the worker when the board window closes (`windowClosed` → `worker.stop()`).
-- [x] **`TurnSyncWorker` error parsing.** It now checks for `ERROR` before `parseInt`, stops and closes the board on `ERROR-NOGAME`, and reports `ERROR-DB` (row C). **Owner: Kengo.**
-- [ ] **Final move on the loser's screen.** `TurnSyncWorker` only calls `getBoard` while the state is -1 or 0, so the winning move is never drawn for the other player. Fetch the board once more before handing off to game over. **Owner: Unassigned (in Kengo's file).**
-- [ ] **Game-over ownership**. Only **one** client should call `setGameState`. The simplest rule is that the player who made the last move calls `checkWin`, then `setGameState`. The other client only learns the result through `getGameState` in the sync thread. Also, `GameOverHandler.endGame` currently makes the `setGameState` SOAP call **on the EDT**; move that into the worker. **Owner: Kengo.**
-- [ ] Handle the other `checkWin` responses: `ERROR-NOMOVES`, `ERROR-RETRIEVE` and `ERROR-NOGAME`. **Owner: Kengo.**
-- [ ] Map the outcome to the viewer: player 1 is the creator. A result of "1" means "You win" for the creator and "You lose" for the joiner. **Owner: Kengo.**
+- [x] **Board for the joining player (row I).** Done in `a7dafa0` as `WindowNavigation.openJoinedGameBoard`: marker "O", `createdGame = false`, a shared `GameTurnState` and its own `TurnSyncWorker`. It is a near-copy of `GameCreationHandler.openGameBoard` rather than one shared method, so any fix to one board (callbacks, close handling) has to be made in both. Merging them is optional cleanup. **Owner: Kengo.**
+- [ ] **Join flow, remaining checks (row H).** The call itself works (§4.1). Still missing: **Owner: Ivan.**
+  - [ ] Refuse a game whose creator is `session.getUsername()`. The server doesn't check, and joining your own game leaves both boards with the same uid, so it is never "your turn" on either.
+  - [ ] Refresh the open games list after a failed join.
+- [x] **One shared turn state per board.** Done with `GameTurnState`, one instance per board shared by all 9 `MoveActionListener`s (row B). The unused `myTurn` field and `setMyTurn()` were removed in `fa88e47`. **Owner: Kengo.**
+- [x] **Work out whose turn it is from `getBoard()`.** Done in `TurnSyncWorker` (`ed7abed`): on an empty board the creator moves (even before anyone joins, spec §5c); otherwise it's whoever didn't make the last move. **Owner: Kengo, fixed by Ivan.**
+- [x] **Start a `TurnSyncWorker` thread for every open board.** Both boards start one on a daemon thread (`a7dafa0`). Callbacks: **Owner: Kengo.**
+  - `boardUpdater` clears the board and redraws every move (X for the creator, O for the joiner). Empty squares stay enabled while it's the opponent's turn; clicking one shows "Not your turn!". Enabling empty squares only on your turn would be tidier.
+  - `statusUpdater` writes to the board's status label.
+  - `gameOverHandler` calls `GameOverHandler.checkGameOver` again. See the game-over item below.
+- [ ] **Stop the worker when the board window closes** (row Q). 🟡 Done for the creator's board (`GameCreationHandler`, see §3). Still missing for the joiner's board: `WindowNavigation.openJoinedGameBoard` has no `windowClosed` listener, so a closed joiner board keeps polling the server every second until the game ends or is deleted. It needs the same listener with only `syncWorker.stop()` (no `deleteGame`: the joiner isn't `p1`, so it would always fail). Optionally also call `timeoutCleaner.cancel()` in the creator's listener to end the idle cleaner thread. **Owner: Kengo.**
+- [x] **`TurnSyncWorker` error parsing.** It checks for `ERROR` before `parseInt`, stops and closes the board on `ERROR-NOGAME`, and reports `ERROR-DB` (row C). **Owner: Kengo.**
+- [ ] **Final move on the loser's screen (row L).** `TurnSyncWorker` only calls `getBoard` while the state is -1 or 0, so the winning move is never drawn for the other player. Fetch the board once more before handing off to game over. **Owner: Unassigned (in Kengo's file).**
+- [ ] **Game-over ownership (row O).** `MoveActionListener` calls `checkGameOver` (`checkWin`, then `setGameState`) after the mover's own move, and both `TurnSyncWorker`s call `checkGameOver` again when they see state 1-3. Both clients therefore write the result, and the player who made the last move gets the "Game Over" dialog twice. Only the mover should call `checkWin` and `setGameState`. The sync thread's callback should just disable the board and show the result, with no SOAP calls. `GameOverHandler.endGame` also still makes the `setGameState` call **on the EDT**; move it into the worker. **Owner: Kengo.**
+- [ ] **Show the result from this player's side (row P).** `endGame` shows "Player 1 wins" / "Player 2 wins" to both players. Player 1 is the creator, so a result of "1" means "You win" for the creator and "You lose" for the joiner. **Owner: Kengo.**
+- [ ] Handle the other `checkWin` responses (`ERROR-NOMOVES`, `ERROR-RETRIEVE`, `ERROR-NOGAME`). They currently fall through to a generic "Cant check game outcome" dialog. Low priority. **Owner: Kengo.**
 
 ### 4.3 Create game and 15-minute deletion
 
-- [ ] After `newGame` succeeds, start `new GameTimeoutCleaner(gid, g -> proxy.deleteGame(g, uid), () -> { close board; tell user }).start()`. **Owner: Logan.**
-- [ ] Cancel the cleaner when the sync thread sees the state change from `-1` to `0` (someone joined). **Owner: Logan.**
-- [ ] The creator should make the first move straight away (spec §5c), and the board should then show "Waiting for opponent". **Owner: Kengo.**
-- [ ] Optional: if the creator closes the board before anyone joins, call `deleteGame` right away. **Owner: Logan.**
+- [x] Start the `GameTimeoutCleaner` once `newGame` succeeds. Done in `GameCreationHandler.openGameBoard` (`457f062`): on expiry it calls `deleteGame(gid, uid)`, shows "Game has expired…" and closes the board. **Owner: Logan, done by Kengo.**
+- [x] Cancel the cleaner once someone joins. `TurnSyncWorker` calls `cancel()` when it sees state 0 (`457f062`). **Owner: Logan, done by Kengo.**
+- [x] The creator makes the first move straight away (spec §5c), after which the board shows "Waiting for opponent to join game" (`ed7abed`). **Owner: Kengo.**
+- [x] Optional: if the creator closes the board before anyone joins, call `deleteGame` right away. Done in `GameCreationHandler.openGameBoard` (Logan's change from `loganbranch`, applied by hand). **Owner: Logan.**
 
 ### 4.4 Correctness and polish
 
 - [ ] The leaderboard only lists players who have finished a game, because `leagueTable` only covers games with two players. Spec §5b says "each registered user". The service has no "list users" operation, so state this limitation in the report. **Owner: Logan (report note).**
-- [ ] Remove unused code: `cellX` and `cellY` in `GameBoardWindow`, the duplicate imports in `StartWindow`/`LoginWindow`, and the `main` in `GameBoardWindow`. **Owner: Kengo (`GameBoardWindow`), Ivan (`StartWindow`/`LoginWindow`).**
+- [ ] If either player closes their board mid-game, the other player is never told and waits forever. The spec doesn't appear to require handling this; state it as a limitation in the report. **Owner: All (report note).**
+- [ ] Remove unused code: `cellX` and `cellY` and the `main` method in `GameBoardWindow`, and the duplicate `JFrame` import in `LoginWindow`. **Owner: Kengo (`GameBoardWindow`), Ivan (`LoginWindow`).**
 - [ ] Add a logout button, or at least make sure closing the lobby exits cleanly. It currently uses `EXIT_ON_CLOSE`. **Owner: Ivan.**
 - [ ] Apply one consistent look across the windows: `BaseWindow` colours on the lobby, score, leaderboard and board windows (Design/Appearance is worth 4 marks). **Owner: All.**
-- [ ] Stop tracking build output: `target/` is committed for both projects. Add `target/` to `.gitignore`, then run `git rm -r --cached TicTacToeClient/target TicTacToeWS/target`. **Owner: Ivan.**
+- [ ] Stop tracking build output: `target/` is committed for both projects (`ed7abed` changed a tracked `createdFiles.lst`). Add `target/` to `.gitignore`, then run `git rm -r --cached TicTacToeClient/target TicTacToeWS/target`. **Owner: Ivan.**
 - [ ] Add a comment header and `@author` to every Java file (spec §13). Several files still carry the NetBeans licence-template boilerplate. **Owner: All (each their own files).**
 
 ---
@@ -130,10 +135,9 @@ Kengo's files are the board, the moves, game over and the sync thread. Logan's a
 
 | Item | Owner |
 |---|---|
-| Lobby wiring, login → lobby (done), join flow | Ivan |
-| Shared open-board method (row I) | Kengo / Ivan |
-| Shared turn state, `TurnSyncWorker` integration, game-over rules | Kengo |
-| Timeout cleaner integration | Logan |
+| Lobby wiring and login → lobby (done), join checks (self-join, refresh) | Ivan |
+| Shared turn state and `TurnSyncWorker` integration (done), game-over rules, stopping the worker on close | Kengo |
+| Timeout cleaner integration (done by Kengo), delete-on-close (done) | Logan |
 | Report sections and screenshots | All |
 
 ---

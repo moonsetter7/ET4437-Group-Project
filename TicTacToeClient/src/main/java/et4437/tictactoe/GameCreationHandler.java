@@ -157,6 +157,26 @@ public class GameCreationHandler implements ActionListener{
         syncThread.setDaemon(true);
         syncThread.start();
         
+        // If the creator closes the board before anyone joins, delete the game
+        // right away. The server only deletes unstarted games of the creator
+        // (it answers ERROR-GAMESTARTED otherwise), so this is safe to call
+        // whenever the board closes.
+        boardWindow.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent we) {
+                syncWorker.stop();
+                Thread t = new Thread(() -> {
+                    try {
+                        proxy.deleteGame(gameId, uid);
+                    } catch (RuntimeException ex) {
+                        // server unreachable: nothing more we can do
+                    }
+                }, "DeleteUnstartedGame-" + gameId);
+                t.setDaemon(true);
+                t.start();
+            }
+        });
+        
         boardWindow.setVisible(true);
     }
 }
